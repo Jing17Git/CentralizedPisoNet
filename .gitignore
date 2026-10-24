@@ -17,11 +17,9 @@ publish/
 *.dll
 *.pdb
 
-# Laravel / PHP
-CentralizedPisoNet/vendor/
-CentralizedPisoNet/node_modules/
-CentralizedPisoNet/.env
-CentralizedPisoNet/storage/*.key
+# Embedded Independent Repository
+CentralizedPisoNet/
+
 CentralizedPisoNet/storage/logs/*.log
 CentralizedPisoNet/storage/framework/cache/*
 CentralizedPisoNet/storage/framework/sessions/*
