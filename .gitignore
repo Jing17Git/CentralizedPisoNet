@@ -1,0 +1,33 @@
+# Visual Studio & .NET Build Outputs
+.vs/
+**/.vs/
+[Bb]in/
+**/[Bb]in/
+[Oo]bj/
+**/[Oo]bj/
+publish/
+**/publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Compiled binaries
+*.exe
+*.dll
+*.pdb
+
+# Laravel / PHP
+CentralizedPisoNet/vendor/
+CentralizedPisoNet/node_modules/
+CentralizedPisoNet/.env
+CentralizedPisoNet/storage/*.key
+CentralizedPisoNet/storage/logs/*.log
+CentralizedPisoNet/storage/framework/cache/*
+CentralizedPisoNet/storage/framework/sessions/*
+CentralizedPisoNet/storage/framework/views/*
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
