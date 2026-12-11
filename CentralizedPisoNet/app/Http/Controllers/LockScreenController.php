@@ -4,29 +4,19 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Setting;
-use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class LockScreenController extends Controller
 {
     public function index()
     {
-        $lockscreenTitle = Setting::get('lockscreen_title', 'CentralizedPisoNet');
-        $lockscreenMessage = Setting::get('lockscreen_message', 'Insert coin to start');
-        $lockscreenLogo = Setting::get('lockscreen_logo', '');
-        $lockscreenBackground = Setting::get('lockscreen_background', '');
-        $lockscreenTheme = Setting::get('lockscreen_theme', 'dark');
-        $showTimer = Setting::get('lockscreen_show_timer', 'true');
-        $showPrice = Setting::get('lockscreen_show_price', 'true');
-        
-        return view('admin.lockscreen.index', compact(
-            'lockscreenTitle',
-            'lockscreenMessage',
-            'lockscreenLogo',
-            'lockscreenBackground',
-            'lockscreenTheme',
-            'showTimer',
-            'showPrice'
-        ));
+        return Inertia::render('LockScreen', [
+            'lockscreenTitle'   => Setting::get('lockscreen_title', 'CentralizedPisoNet'),
+            'lockscreenMessage' => Setting::get('lockscreen_message', 'Insert coin to start'),
+            'lockscreenTheme'   => Setting::get('lockscreen_theme', 'dark'),
+            'showTimer'         => Setting::get('lockscreen_show_timer', 'true'),
+            'showPrice'         => Setting::get('lockscreen_show_price', 'true'),
+        ]);
     }
 
     public function update(Request $request)

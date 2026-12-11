@@ -8,6 +8,7 @@ use App\Models\CoinTransaction;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class CoinTestController extends Controller
 {
@@ -19,7 +20,14 @@ class CoinTestController extends Controller
     public function index()
     {
         $machines = Machine::all();
-        return view('coin-test.index', compact('machines'));
+        return Inertia::render('CoinTest', [
+            'machines' => $machines->map(fn($m) => [
+                'id'           => $m->id,
+                'machine_code' => $m->machine_code,
+                'slot_enabled' => (bool) $m->slot_enabled,
+                'status'       => $m->status,
+            ]),
+        ]);
     }
 
     public function session($machineCode)
