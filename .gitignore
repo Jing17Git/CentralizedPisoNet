@@ -17,9 +17,17 @@ publish/
 *.dll
 *.pdb
 
-# Embedded Independent Repository
-CentralizedPisoNet/
 
+
+CentralizedPisoNet/storage/logs/*.log
+CentralizedPisoNet/storage/framework/cache/*
+CentralizedPisoNet/storage/framework/sessions/*
+CentralizedPisoNet/storage/framework/views/*
+
+# CentralizedPisoNet Laravel & React ignores
+CentralizedPisoNet/vendor/
+CentralizedPisoNet/node_modules/
+CentralizedPisoNet/.env
 CentralizedPisoNet/storage/logs/*.log
 CentralizedPisoNet/storage/framework/cache/*
 CentralizedPisoNet/storage/framework/sessions/*
