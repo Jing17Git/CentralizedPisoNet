@@ -32,7 +32,7 @@ export default function PcUnits({ machines: initialMachines, stats: initialStats
     }, []);
 
     function fetchStatus() {
-        fetch(route('pc-units.realtime-status'))
+        fetch('/pc-units/realtime-status')
             .then(r => r.json())
             .then(json => {
                 if (!json.success) return;
