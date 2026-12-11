@@ -25,6 +25,14 @@ CentralizedPisoNet/storage/framework/cache/*
 CentralizedPisoNet/storage/framework/sessions/*
 CentralizedPisoNet/storage/framework/views/*
 
+# PHP / Laravel
+/vendor/
+.env
+/storage/logs/*.log
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+
 # OS files
 Thumbs.db
 Desktop.ini
