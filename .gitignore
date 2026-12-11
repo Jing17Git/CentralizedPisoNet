@@ -29,3 +29,4 @@ CentralizedPisoNet/storage/framework/views/*
 Thumbs.db
 Desktop.ini
 .DS_Store
+node_modules
