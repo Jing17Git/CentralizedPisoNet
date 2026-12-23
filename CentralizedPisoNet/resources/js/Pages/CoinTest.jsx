@@ -9,35 +9,60 @@ export default function CoinTest({ machines }) {
     }
 
     async function openSlot(code) {
-        const r = await fetch(route('coin-test.open-slot', code), { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content } });
+        const r = await fetch(route('coin-test.open-slot', code), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+        });
         const d = await r.json();
-        log(d.success ? `✅ Slot opened for ${code}` : `❌ Failed: ${d.message}`);
+        log(d.success ? `Slot opened for ${code}` : `Failed for ${code}: ${d.message}`);
     }
 
     async function closeSlot(code) {
-        const r = await fetch(route('coin-test.close-slot', code), { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content } });
+        const r = await fetch(route('coin-test.close-slot', code), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+        });
         const d = await r.json();
-        log(d.success ? `🔒 Slot closed for ${code}` : `❌ Failed: ${d.message}`);
+        log(d.success ? `Slot closed for ${code}` : `Failed for ${code}: ${d.message}`);
     }
 
     return (
         <AdminLayout title="Coin Test">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, maxWidth: 900 }}>
+            <div className="page-header">
+                <div>
+                    <h1 className="page-title">Coin Test</h1>
+                    <p className="page-subtitle">Manually toggle coin acceptor slots and inspect diagnostic logs.</p>
+                </div>
+            </div>
+
+            <div className="split-grid" style={{ maxWidth: 960 }}>
                 <div className="card">
-                    <div className="card-header"><h3>▷ Coin Slot Control</h3></div>
+                    <div className="card-header" style={{ borderBottom: '1px solid var(--border)' }}>
+                        <h3>Coin Slot Control</h3>
+                    </div>
                     {machines.length === 0
-                        ? <p className="td-empty">No machines found.</p>
-                        : machines.map(m => (
-                            <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
+                        ? <div className="td-empty">No machines found.</div>
+                        : machines.map((m, i) => (
+                            <div
+                                key={m.id}
+                                style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    padding: '14px 20px',
+                                    borderBottom: i === machines.length - 1 ? 'none' : '1px solid var(--border)',
+                                    gap: 12,
+                                }}
+                            >
                                 <div>
-                                    <div style={{ fontWeight: 600 }}>{m.machine_code}</div>
-                                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                                        Slot: {m.slot_enabled ? '🔓 Open' : '🔒 Closed'}
+                                    <div className="mono font-medium" style={{ fontSize: 13.5 }}>{m.machine_code}</div>
+                                    <div className="text-muted" style={{ fontSize: 12, marginTop: 2 }}>
+                                        Slot: <span style={{ color: 'var(--black)', fontWeight: 500 }}>{m.slot_enabled ? 'Open' : 'Closed'}</span>
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', gap: 8 }}>
-                                    <button className="btn btn-success" onClick={() => openSlot(m.machine_code)}>Open</button>
-                                    <button className="btn btn-danger" onClick={() => closeSlot(m.machine_code)}>Close</button>
+                                    <button type="button" className="btn btn-primary btn-sm" onClick={() => openSlot(m.machine_code)}>Open</button>
+                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => closeSlot(m.machine_code)}>Close</button>
                                 </div>
                             </div>
                         ))
@@ -45,11 +70,35 @@ export default function CoinTest({ machines }) {
                 </div>
 
                 <div className="card">
-                    <div className="card-header"><h3>◈ Activity Log</h3></div>
-                    <div style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)', maxHeight: 300, overflowY: 'auto' }}>
+                    <div className="card-header" style={{ borderBottom: '1px solid var(--border)' }}>
+                        <h3>Activity Log</h3>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setLogs([])}>Clear</button>
+                    </div>
+                    <div
+                        className="mono"
+                        style={{
+                            fontSize: 12,
+                            background: 'var(--offwhite)',
+                            padding: 16,
+                            minHeight: 160,
+                            maxHeight: 360,
+                            overflowY: 'auto',
+                        }}
+                    >
                         {logs.length === 0
-                            ? <p style={{ color: 'var(--text-muted)' }}>No activity yet.</p>
-                            : logs.map((l, i) => <div key={i} style={{ padding: '4px 0', borderBottom: '1px solid var(--border)' }}>{l}</div>)
+                            ? <div className="text-muted">No activity yet.</div>
+                            : logs.map((l, i) => (
+                                <div
+                                    key={i}
+                                    style={{
+                                        padding: '6px 0',
+                                        borderBottom: i === logs.length - 1 ? 'none' : '1px solid var(--border)',
+                                        color: 'var(--black)',
+                                    }}
+                                >
+                                    {l}
+                                </div>
+                            ))
                         }
                     </div>
                 </div>
