@@ -6,13 +6,13 @@ function fmt(secs) {
     const h = Math.floor(secs / 3600);
     const m = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
-    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 export default function PcUnits({ machines: initialMachines, stats: initialStats }) {
     const [machines, setMachines] = useState(initialMachines);
-    const [stats, setStats]       = useState(initialStats);
-    const [timers, setTimers]     = useState(() => {
+    const [stats, setStats] = useState(initialStats);
+    const [timers, setTimers] = useState(() => {
         const map = {};
         initialMachines.forEach(m => { map[m.machine_code] = (m.remaining_time ?? 0) * 60; });
         return map;
@@ -65,64 +65,88 @@ export default function PcUnits({ machines: initialMachines, stats: initialStats
         return () => clearInterval(intervalRef.current);
     }, []);
 
-    function statusColor(s) {
-        return s === 'busy' ? 'var(--danger)' : s === 'online' ? 'var(--success)' : 'var(--text-muted)';
-    }
-
     return (
         <AdminLayout title="PC Units Monitor">
-            <div className="stats-grid" style={{ marginBottom: 24 }}>
-                <div className="stat-card"><div className="stat-value">{stats.total}</div><div className="stat-label">Total Stations</div></div>
-                <div className="stat-card"><div className="stat-value" style={{ color: 'var(--success)' }}>{stats.online}</div><div className="stat-label">Online</div></div>
-                <div className="stat-card"><div className="stat-value" style={{ color: 'var(--danger)' }}>{stats.busy}</div><div className="stat-label">Busy</div></div>
-                <div className="stat-card"><div className="stat-value" style={{ color: 'var(--text-muted)' }}>{stats.offline}</div><div className="stat-label">Offline</div></div>
+            <div className="page-header">
+                <div>
+                    <h1 className="page-title">PC Units Monitor</h1>
+                    <p className="page-subtitle">Live station cards with per-second countdowns and daily totals.</p>
+                </div>
+            </div>
+
+            <div className="stats-grid">
+                <div className="stat-card">
+                    <div className="stat-label">Total Stations</div>
+                    <div className="stat-value">{stats.total}</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-label">Online</div>
+                    <div className="stat-value">{stats.online}</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-label">Busy</div>
+                    <div className="stat-value">{stats.busy}</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-label">Offline</div>
+                    <div className="stat-value">{stats.offline}</div>
+                </div>
             </div>
 
             {machines.length === 0
-                ? <div className="card" style={{ textAlign: 'center', padding: 48 }}><p className="td-empty" style={{ margin: 0 }}>No PC units found.</p></div>
-                : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(320px,1fr))', gap: 16 }}>
-                    {machines.map(m => {
-                        const color = statusColor(m.status);
-                        const label = m.status === 'busy' ? 'BUSY' : m.status === 'online' ? 'ONLINE' : 'OFFLINE';
-                        const badgeClass = m.status === 'busy' ? 'badge-danger' : m.status === 'online' ? 'badge-success' : 'badge-info';
-                        const secs = timers[m.machine_code] ?? 0;
+                ? (
+                    <div className="card card-pad" style={{ textAlign: 'center', padding: 48 }}>
+                        <p className="td-empty" style={{ padding: 0 }}>No PC units found.</p>
+                    </div>
+                )
+                : (
+                    <div className="units-grid">
+                        {machines.map(m => {
+                            const isBusy = m.status === 'busy';
+                            const label = isBusy ? 'Busy' : m.status === 'online' ? 'Online' : 'Offline';
+                            const badgeClass = isBusy ? 'badge-danger' : m.status === 'online' ? 'badge-success' : 'badge-info';
+                            const secs = timers[m.machine_code] ?? 0;
 
-                        return (
-                            <div key={m.machine_code} className="card" style={{ borderTop: `3px solid ${color}`, padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{m.machine_code}</h2>
-                                    <span className={`badge ${badgeClass}`}>{label}</span>
-                                </div>
-
-                                <div style={{ background: 'var(--bg-deep)', border: `1px solid ${m.status === 'busy' ? 'rgba(248,81,73,0.4)' : 'var(--border)'}`, borderRadius: 'var(--radius-sm)', padding: 14, textAlign: 'center' }}>
-                                    <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 4 }}>
-                                        {m.status === 'busy' ? 'Time Remaining' : 'No Active Session'}
+                            return (
+                                <div key={m.machine_code} className={`unit-card${isBusy ? ' unit-busy' : ''}`}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <h2 className="mono" style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{m.machine_code}</h2>
+                                        <span className={`badge ${badgeClass}`}>{label}</span>
                                     </div>
-                                    <div style={{ fontSize: 32, fontWeight: 700, fontFamily: 'monospace', color: m.status === 'busy' ? 'var(--danger)' : 'var(--text-muted)' }}>
-                                        {m.status === 'busy' ? fmt(secs) : '--:--:--'}
-                                    </div>
-                                </div>
 
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, textAlign: 'center' }}>
-                                    {[['Coins', m.coins_today ?? 0, 'var(--text)'],
-                                      ['Minutes', m.minutes_today ?? 0, 'var(--text)'],
-                                      ['Earned', '₱' + Number(m.earned_today ?? 0).toFixed(2), 'var(--success)']
-                                    ].map(([lbl, val, clr]) => (
-                                        <div key={lbl} style={{ background: 'var(--bg-deep)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '8px 4px' }}>
-                                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{lbl}</div>
-                                            <div style={{ fontSize: 14, fontWeight: 700, color: clr }}>{val}</div>
+                                    <div className={`unit-timer-box${isBusy ? ' is-busy' : ''}`}>
+                                        <div className="unit-timer-label">
+                                            {isBusy ? 'Time Remaining' : 'No Active Session'}
                                         </div>
-                                    ))}
-                                </div>
+                                        <div className="unit-timer-value">
+                                            {isBusy ? fmt(secs) : '--:--:--'}
+                                        </div>
+                                    </div>
 
-                                <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)' }}>
-                                    <span>Last Heartbeat</span>
-                                    <span>{m.last_heartbeat ?? 'Never'}</span>
+                                    <div className="unit-metrics">
+                                        <div className="unit-metric">
+                                            <div className="unit-metric-label">Coins</div>
+                                            <div className="unit-metric-value">{m.coins_today ?? 0}</div>
+                                        </div>
+                                        <div className="unit-metric">
+                                            <div className="unit-metric-label">Minutes</div>
+                                            <div className="unit-metric-value">{m.minutes_today ?? 0}</div>
+                                        </div>
+                                        <div className="unit-metric">
+                                            <div className="unit-metric-label">Earned</div>
+                                            <div className="unit-metric-value">₱{Number(m.earned_today ?? 0).toFixed(2)}</div>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                                        <span className="text-muted">Last Heartbeat</span>
+                                        <span className="mono">{m.last_heartbeat ?? 'Never'}</span>
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                            );
+                        })}
+                    </div>
+                )
             }
         </AdminLayout>
     );

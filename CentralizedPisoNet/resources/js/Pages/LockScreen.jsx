@@ -3,8 +3,10 @@ import AdminLayout from '../Layouts/AdminLayout';
 
 export default function LockScreen({ lockscreenTitle, lockscreenMessage, lockscreenTheme, showTimer, showPrice }) {
     const { data, setData, put, processing } = useForm({
-        lockscreen_title: lockscreenTitle, lockscreen_message: lockscreenMessage,
-        lockscreen_theme: lockscreenTheme, lockscreen_show_timer: showTimer,
+        lockscreen_title: lockscreenTitle,
+        lockscreen_message: lockscreenMessage,
+        lockscreen_theme: lockscreenTheme,
+        lockscreen_show_timer: showTimer,
         lockscreen_show_price: showPrice,
     });
 
@@ -15,8 +17,17 @@ export default function LockScreen({ lockscreenTitle, lockscreenMessage, lockscr
 
     return (
         <AdminLayout title="Lock Screen Settings">
-            <div className="card" style={{maxWidth:520}}>
-                <div className="card-header"><h3>◉ Lock Screen Configuration</h3></div>
+            <div className="page-header">
+                <div>
+                    <h1 className="page-title">Lock Screen Settings</h1>
+                    <p className="page-subtitle">Customize the client terminal lock screen appearance and options.</p>
+                </div>
+            </div>
+
+            <div className="card card-pad" style={{ maxWidth: 540 }}>
+                <div className="card-header">
+                    <h3>Lock Screen Configuration</h3>
+                </div>
                 <form onSubmit={submit}>
                     <label>Title</label>
                     <input type="text" value={data.lockscreen_title} onChange={e => setData('lockscreen_title', e.target.value)} />
@@ -49,7 +60,7 @@ export default function LockScreen({ lockscreenTitle, lockscreenMessage, lockscr
                         </div>
                     </div>
 
-                    <div style={{borderTop:'1px solid var(--border)',margin:'4px 0 16px'}}></div>
+                    <div className="form-divider" />
                     <button type="submit" className="btn btn-primary" disabled={processing}>Save Configuration</button>
                 </form>
             </div>
